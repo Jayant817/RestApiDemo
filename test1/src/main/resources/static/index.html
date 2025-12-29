@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Product Management</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+    <h2>Product Management CRUD App</h2>
+
+    <!-- Add / Update Product -->
+    <div class="card">
+        <h3>Add / Update Product</h3>
+
+        <input type="number" id="id" placeholder="Product ID">
+        <input type="text" id="name" placeholder="Product Name">
+        <input type="number" id="price" placeholder="Product Price">
+
+        <div class="btn-group">
+            <button onclick="addProduct()">Add</button>
+            <button onclick="updateProduct()">Update</button>
+        </div>
+    </div>
+
+    <!-- Product List -->
+    <div class="card">
+        <h3>Product List</h3>
+        <button onclick="getProducts()">Load Products</button>
+
+        <ul id="productList"></ul>
+    </div>
+</div>
+
+<script>
+    const baseUrl = "http://localhost:8082/products";
+
+    // GET
+    function getProducts() {
+        fetch(baseUrl)
+            .then(res => res.json())
+            .then(data => {
+                const list = document.getElementById("productList");
+                list.innerHTML = "";
+                data.forEach(p => {
+                    const li = document.createElement("li");
+                    li.innerHTML = `
+                        ${p.id} - ${p.name} (₹${p.price})
+                        <button onclick="deleteProduct(${p.id})">Delete</button>
+                    `;
+                    list.appendChild(li);
+                });
+            });
+    }
+
+    // POST
+    function addProduct() {
+        const product = {
+            id: document.getElementById("id").value,
+            name: document.getElementById("name").value,
+            price: document.getElementById("price").value
+        };
+
+        fetch(baseUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(product)
+        })
+        .then(() => {
+            alert("Product Added");
+            getProducts();
+        });
+    }
+
+    // PUT
+    function updateProduct() {
+        const id = document.getElementById("id").value;
+
+        const product = {
+            name: document.getElementById("name").value,
+            price: document.getElementById("price").value
+        };
+
+        fetch(`${baseUrl}/${id}`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(product)
+        })
+        .then(() => {
+            alert("Product Updated");
+            getProducts();
+        });
+    }
+
+    // DELETE
+    function deleteProduct(id) {
+        fetch(`${baseUrl}/${id}`, { method: "DELETE" })
+            .then(() => {
+                alert("Product Deleted");
+                getProducts();
+            });
+    }
+</script>
+
+</body>
+</html>
